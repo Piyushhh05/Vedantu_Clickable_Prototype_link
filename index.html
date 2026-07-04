@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Swiggy × DPDP — Consent &amp; Privacy Center Prototype</title>
+<style>
+  :root{
+    --orange:#FC8019;
+    --orange-dark:#E06B0A;
+    --orange-tint:#FFF1E3;
+    --navy:#1B2430;
+    --navy-soft:#3A4456;
+    --gray:#6B7280;
+    --gray-light:#9AA1AC;
+    --line:#E7E8EC;
+    --bg:#F7F7F9;
+    --white:#FFFFFF;
+    --green:#0E9F6E;
+    --green-tint:#E5F7F0;
+    --red:#D64545;
+    --red-tint:#FCEAEA;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#EDEEF2;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    min-height:100vh;
+    padding:28px 10px;
+    color:var(--navy);
+  }
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .hint{
+    font-size:12px;color:#8890A0;text-align:center;max-width:340px;line-height:1.5;
+  }
+  /* ---------- phone shell ---------- */
+  .phone{
+    width:375px;
+    height:780px;
+    background:var(--white);
+    border-radius:40px;
+    box-shadow:0 30px 60px -15px rgba(27,36,48,0.35), 0 0 0 10px #14181f;
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .statusbar{
+    height:44px;flex:0 0 44px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:13px;font-weight:600;color:var(--navy);
+    background:var(--white);
+  }
+  .statusbar .dot{display:flex;gap:4px;align-items:center;}
+  .screens{
+    position:relative;
+    flex:1 1 auto;
+    overflow:hidden;
+    background:var(--bg);
+  }
+  .screen{
+    position:absolute;inset:0;
+    overflow-y:auto;
+    -ms-overflow-style:none;scrollbar-width:none;
+    display:none;
+    flex-direction:column;
+    background:var(--bg);
+    animation:slideIn .22s ease;
+  }
+  .screen.active{display:flex;}
+  .screen::-webkit-scrollbar{display:none;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- shared bits ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:12px;
+    padding:16px 18px 12px;background:var(--white);
+    border-bottom:1px solid var(--line);
+    flex:0 0 auto;
+  }
+  .topbar h1{font-size:17px;margin:0;font-weight:700;color:var(--navy);}
+  .backbtn{
+    width:32px;height:32px;border-radius:50%;background:var(--bg);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;
+    border:none;
+  }
+  .content{padding:18px;flex:1;}
+  .content.tight{padding:0;}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:14px 16px;border-radius:12px;border:none;
+    font-size:15px;font-weight:700;cursor:pointer;
+  }
+  .btn-primary{background:var(--orange);color:var(--white);}
+  .btn-primary:active{background:var(--orange-dark);}
+  .btn-secondary{background:var(--white);color:var(--navy);border:1.5px solid var(--line);}
+  .btn-ghost{background:transparent;color:var(--orange);font-weight:700;}
+  .btn-danger-outline{background:var(--white);color:var(--red);border:1.5px solid var(--red);}
+  .card{background:var(--white);border-radius:14px;border:1px solid var(--line);padding:16px;}
+  .muted{color:var(--gray);font-size:13px;line-height:1.5;}
+  .tag{
+    display:inline-block;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;
+    letter-spacing:.3px;
+  }
+  .tag-required{background:#EFF1F4;color:var(--navy-soft);}
+  .tag-optional{background:var(--orange-tint);color:var(--orange-dark);}
+  .tag-ok{background:var(--green-tint);color:var(--green);}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .list-item{
+    display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;
+  }
+  .list-item:last-child{border-bottom:none;}
+  .list-item .ic{
+    width:38px;height:38px;border-radius:10px;background:var(--orange-tint);color:var(--orange-dark);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .list-item .txt{flex:1;min-width:0;}
+  .list-item .txt .t{font-size:14.5px;font-weight:700;color:var(--navy);}
+  .list-item .txt .s{font-size:12px;color:var(--gray);margin-top:2px;}
+  .chev{color:var(--gray-light);flex:0 0 auto;}
+
+  /* toggle switch */
+  .switch{
+    width:46px;height:27px;border-radius:20px;background:#D8DBE1;position:relative;cursor:pointer;
+    flex:0 0 auto;transition:background .15s ease;
+  }
+  .switch.on{background:var(--green);}
+  .switch .knob{
+    position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--white);
+    box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s ease;
+  }
+  .switch.on .knob{left:22px;}
+
+  /* toast */
+  .toast{
+    position:absolute;left:18px;right:18px;bottom:22px;
+    background:var(--navy);color:var(--white);padding:12px 16px;border-radius:12px;
+    font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;
+    box-shadow:0 10px 24px rgba(0,0,0,.25);
+    opacity:0;transform:translateY(10px);pointer-events:none;transition:all .25s ease;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  /* bottom nav */
+  .bottomnav{
+    flex:0 0 auto;display:flex;border-top:1px solid var(--line);background:var(--white);
+  }
+  .navitem{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 12px;cursor:pointer;color:var(--gray-light);
+    position:relative;
+  }
+  .navitem.active{color:var(--orange);}
+  .navitem span{font-size:10.5px;font-weight:700;}
+  .badge{
+    position:absolute;top:2px;right:calc(50% - 20px);background:var(--red);color:#fff;font-size:9px;font-weight:800;
+    border-radius:10px;min-width:15px;height:15px;display:flex;align-items:center;justify-content:center;padding:0 3px;
+  }
+
+  /* misc */
+  .banner{border-radius:14px;background:linear-gradient(135deg,#2A3444,var(--navy));color:#fff;padding:16px;}
+  .center-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 30px;color:var(--gray);gap:10px;flex:1;}
+  .searchbar{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--gray);font-size:13.5px;}
+  .catrow{display:flex;gap:14px;overflow-x:auto;padding:2px 0;}
+  .catchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;}
+  .catchip .circle{width:56px;height:56px;border-radius:16px;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;}
+  .catchip span{font-size:10.5px;font-weight:600;color:var(--navy-soft);text-align:center;}
+  .rcard{background:var(--white);border-radius:14px;border:1px solid var(--line);overflow:hidden;cursor:pointer;}
+  .rcard .img{height:110px;background:linear-gradient(135deg,#FFD3A0,var(--orange));display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;}
+  .rcard .info{padding:10px 12px;}
+  .rcard .info .n{font-size:14px;font-weight:700;color:var(--navy);}
+  .rcard .info .m{font-size:11.5px;color:var(--gray);margin-top:3px;}
+  .menuitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px;}
+  .menuitem .info .n{font-size:14px;font-weight:700;color:var(--navy);}
+  .menuitem .info .p{font-size:12.5px;color:var(--gray);margin-top:3px;}
+  .addbtn{border:1.5px solid var(--orange);color:var(--orange);background:#fff;font-weight:800;font-size:12.5px;padding:7px 16px;border-radius:9px;cursor:pointer;}
+  .addbtn.added{background:var(--orange);color:#fff;}
+  .stickybar{
+    position:absolute;left:14px;right:14px;bottom:14px;background:var(--green);color:#fff;border-radius:14px;
+    padding:13px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13.5px;
+    box-shadow:0 10px 24px rgba(14,159,110,.35);cursor:pointer;transform:translateY(120%);transition:transform .25s ease;z-index:20;
+  }
+  .stickybar.show{transform:translateY(0);}
+  input[type=text], input[type=tel], textarea, select{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px 13px;font-size:14px;color:var(--navy);font-family:inherit;background:#fff;
+  }
+  textarea{resize:none;}
+  label.field{display:block;font-size:12px;font-weight:700;color:var(--gray);margin:14px 0 6px;}
+  label.field:first-child{margin-top:0;}
+  .otp-row{display:flex;gap:10px;justify-content:center;margin:22px 0;}
+  .otp-box{width:42px;height:52px;border:1.5px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:#fff;}
+  .otp-box.filled{border-color:var(--orange);color:var(--orange);}
+  .step-dots{display:flex;justify-content:center;gap:6px;margin-top:auto;padding:18px 0 4px;}
+  .step-dots i{width:6px;height:6px;border-radius:50%;background:var(--line);}
+  .step-dots i.on{background:var(--orange);width:16px;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone">
+    <div class="statusbar">
+      <span id="clock">9:41</span>
+      <div class="dot">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0" y="2" width="3" height="8" rx="0.5" fill="#1B2430"/><rect x="4.3" y="0" width="3" height="10.5" rx="0.5" fill="#1B2430"/><rect x="8.6" y="4" width="3" height="6.5" rx="0.5" fill="#1B2430"/><rect x="12.9" y="1" width="3" height="9.5" rx="0.5" fill="#1B2430"/></svg>
+        <svg width="18" height="11" viewBox="0 0 18 11" fill="none"><rect x="0.5" y="0.5" width="15" height="10" rx="2.3" stroke="#1B2430"/><rect x="2" y="2" width="12" height="7" rx="1.2" fill="#1B2430"/><rect x="16" y="3.3" width="1.5" height="4.3" rx="0.7" fill="#1B2430"/></svg>
+      </div>
+    </div>
+
+    <div class="screens" id="screens">
+
+      <!-- ============ SPLASH / PHONE ENTRY ============ -->
+      <div class="screen active" id="s-splash">
+        <div class="content" style="display:flex;flex-direction:column;height:100%;padding:32px 26px;">
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;">
+            <div style="width:78px;height:78px;border-radius:22px;background:var(--orange);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(252,128,25,.35);">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M4 12h16v2a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-2Z" fill="#fff"/><circle cx="12" cy="12" r="1.4" fill="var(--orange)"/></svg>
+            </div>
+            <div style="font-size:24px;font-weight:800;color:var(--navy);margin-top:6px;">swiggy</div>
+            <div class="muted" style="text-align:center;">Food, groceries &amp; more — delivered fast.</div>
+          </div>
+          <div>
+            <label class="field">Mobile number</label>
+            <input type="tel" id="phoneInput" placeholder="98765 43210" value="98765 43210" />
+            <div style="height:14px;"></div>
+            <button class="btn btn-primary" onclick="go('s-otp')">Continue</button>
+            <p class="muted" style="text-align:center;margin-top:14px;">By continuing you agree this device belongs to you. We'll ask for your data preferences next — separately from login.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ OTP ============ -->
+      <div class="screen" id="s-otp">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Verify number</h1></div>
+        <div class="content" style="text-align:center;">
+          <p class="muted" style="margin-top:6px;">Enter the OTP sent to <b style="color:var(--navy)">+91 98765 43210</b></p>
+          <div class="otp-row">
+            <div class="otp-box filled">4</div><div class="otp-box filled">2</div><div class="otp-box filled">0</div><div class="otp-box filled">9</div>
+          </div>
+          <button class="btn btn-primary" onclick="go('s-consent')">Verify &amp; Continue</button>
+        </div>
+      </div>
+
+      <!-- ============ SIGNUP CONSENT (core flow #1) ============ -->
+      <div class="screen" id="s-consent">
+        <div class="topbar"><h1>Before you start ordering</h1></div>
+        <div class="content">
+          <p class="muted" style="margin-top:-4px;">We collect some information to run your account and your orders. Here's exactly what — and what's optional.</p>
+
+          <div style="margin-top:16px;"></div>
+          <div class="row"><b style="font-size:13px;color:var(--navy-soft);">REQUIRED TO USE SWIGGY</b><span class="tag tag-required">Essential</span></div>
+          <div class="card" style="margin-top:10px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;gap:12px;"><div class="list-item ic" style="padding:0;">${I.user}</div><div><div style="font-size:13.5px;font-weight:700;">Account &amp; profile</div><div class="muted">Name, phone number, email</div></div></div>
+            <div style="display:flex;gap:12px;"><div class="list-item ic" style="padding:0;">${I.pin}</div><div><div style="font-size:13.5px;font-weight:700;">Delivery &amp; order processing</div><div class="muted">Address and live location, shared with your delivery partner only for active orders</div></div></div>
+            <div style="display:flex;gap:12px;"><div class="list-item ic" style="padding:0;">${I.card}</div><div><div style="font-size:13.5px;font-weight:700;">Payments</div><div class="muted">Handled by our licensed payment partner; we don't store your card number</div></div></div>
+          </div>
+
+          <div class="row" style="margin-top:22px;"><b style="font-size:13px;color:var(--navy-soft);">YOUR CHOICE</b><span class="tag tag-optional">Optional</span></div>
+          <div class="card" style="margin-top:10px;padding:4px 16px;">
+            <div class="list-item" style="cursor:default;">
+              <div class="ic">${I.star}</div>
+              <div class="txt"><div class="t">Personalised recommendations</div><div class="s">Tailor restaurants &amp; offers to your taste</div></div>
+              <div class="switch" id="tg-personalization" onclick="toggleConsent('personalization')"><div class="knob"></div></div>
+            </div>
+            <div class="list-item" style="cursor:default;">
+              <div class="ic">${I.bell}</div>
+              <div class="txt"><div class="t">Marketing messages</div><div class="s">Offers via SMS, WhatsApp, email &amp; push</div></div>
+              <div class="switch" id="tg-marketing" onclick="toggleConsent('marketing')"><div class="knob"></div></div>
+            </div>
+            <div class="list-item" style="cursor:default;">
+              <div class="ic">${I.share}</div>
+              <div class="txt"><div class="t">Share with restaurant partners</div><div class="s">So they can send you their own offers</div></div>
+              <div class="switch" id="tg-partnerSharing" onclick="toggleConsent('partnerSharing')"><div class="knob"></div></div>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:12px;">You can change any of this anytime in <b>Privacy Center</b> — turning it off is as easy as turning it on.</p>
+
+          <div style="height:18px;"></div>
+          <button class="btn btn-primary" onclick="acceptConsent(true)">Allow selected &amp; continue</button>
+          <div style="height:10px;"></div>
+          <button class="btn btn-secondary" onclick="acceptConsent(false)">Accept essential only</button>
+        </div>
+      </div>
+
+      <!-- ============ HOME ============ -->
+      <div class="screen" id="s-home">
+        <div class="topbar" style="background:var(--white);">
+          <div style="flex:1;">
+            <div style="font-size:11px;color:var(--gray);">DELIVER TO</div>
+            <div style="font-size:14px;font-weight:700;display:flex;align-items:center;gap:5px;">Home — Koramangala ${I.chevDown}</div>
+          </div>
+          <div class="list-item ic" style="padding:0;">${I.user}</div>
+        </div>
+        <div class="content">
+          <div class="searchbar">${I.search} Search for restaurants or dishes</div>
+          <div style="height:16px;"></div>
+          <div class="banner">
+            <div style="font-size:12px;font-weight:700;color:#FFC896;letter-spacing:.4px;">YOUR PRIVACY, YOUR CALL</div>
+            <div style="font-size:15px;font-weight:700;margin-top:4px;">Control what Swiggy uses your data for</div>
+            <div style="font-size:12px;color:#C7CCD6;margin-top:4px;">DPDP Act aligned · manage anytime</div>
+            <button class="btn" style="background:#fff;color:var(--navy);margin-top:12px;padding:10px;font-size:13px;" onclick="go('s-account'); setTimeout(()=>go('s-privacy-hub'),0)">Open Privacy Center</button>
+          </div>
+          <div style="height:18px;"></div>
+          <div style="font-size:15px;font-weight:800;margin-bottom:10px;">What's on your mind?</div>
+          <div class="catrow">
+            <div class="catchip"><div class="circle">🍕</div><span>Pizza</span></div>
+            <div class="catchip"><div class="circle">🍜</div><span>Noodles</span></div>
+            <div class="catchip"><div class="circle">🍔</div><span>Burgers</span></div>
+            <div class="catchip"><div class="circle">🥗</div><span>Healthy</span></div>
+            <div class="catchip"><div class="circle">🍰</div><span>Desserts</span></div>
+          </div>
+          <div style="height:20px;"></div>
+          <div style="font-size:15px;font-weight:800;margin-bottom:10px;">Restaurants near you</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="rcard" onclick="go('s-restaurant')"><div class="img">🍛</div><div class="info"><div class="n">Curry House</div><div class="m">⭐ 4.3 · 28 min</div></div></div>
+            <div class="rcard" onclick="go('s-restaurant')"><div class="img">🍣</div><div class="info"><div class="n">Sushi Bay</div><div class="m">⭐ 4.5 · 35 min</div></div></div>
+            <div class="rcard" onclick="go('s-restaurant')"><div class="img">🌯</div><div class="info"><div class="n">Wrap Street</div><div class="m">⭐ 4.1 · 22 min</div></div></div>
+            <div class="rcard" onclick="go('s-restaurant')"><div class="img">🥘</div><div class="info"><div class="n">Biryani Bros</div><div class="m">⭐ 4.6 · 30 min</div></div></div>
+          </div>
+        </div>
+        <div id="bn-home"></div>
+      </div>
+
+      <!-- ============ RESTAURANT / MENU ============ -->
+      <div class="screen" id="s-restaurant">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Curry House</h1></div>
+        <div class="content" style="position:relative;">
+          <div class="muted" style="margin-top:-6px;">⭐ 4.3 (2.1k) · North Indian · 28–33 min</div>
+          <div style="height:16px;"></div>
+          <div style="font-size:14px;font-weight:800;margin-bottom:10px;">Recommended</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="menuitem"><div class="info"><div class="n">Butter Chicken</div><div class="p">₹320 · Rich tomato gravy</div></div><button class="addbtn" id="add-1" onclick="addItem(1,'add-1')">ADD</button></div>
+            <div class="menuitem"><div class="info"><div class="n">Paneer Tikka</div><div class="p">₹260 · Chargrilled cottage cheese</div></div><button class="addbtn" id="add-2" onclick="addItem(2,'add-2')">ADD</button></div>
+            <div class="menuitem"><div class="info"><div class="n">Garlic Naan</div><div class="p">₹65 · Tandoor baked</div></div><button class="addbtn" id="add-3" onclick="addItem(3,'add-3')">ADD</button></div>
+            <div class="menuitem"><div class="info"><div class="n">Jeera Rice</div><div class="p">₹180 · Cumin flavoured basmati</div></div><button class="addbtn" id="add-4" onclick="addItem(4,'add-4')">ADD</button></div>
+          </div>
+          <div style="height:70px;"></div>
+        </div>
+        <div class="stickybar" id="sticky-cart" onclick="go('s-checkout')">
+          <span id="sticky-text">0 items</span><span>View Cart ›</span>
+        </div>
+      </div>
+
+      <!-- ============ CHECKOUT ============ -->
+      <div class="screen" id="s-checkout">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Checkout</h1></div>
+        <div class="content">
+          <div class="card">
+            <div style="font-size:13px;font-weight:800;margin-bottom:8px;">Curry House</div>
+            <div id="cart-lines" class="muted" style="line-height:1.9;"></div>
+            <div style="border-top:1px dashed var(--line);margin:10px 0;"></div>
+            <div class="row"><span class="muted">Item total</span><b id="cart-total" style="font-size:13.5px;">₹0</b></div>
+          </div>
+          <div style="height:14px;"></div>
+          <div class="card row" onclick="alert('Address editing is out of scope for this happy-path prototype.')" style="cursor:pointer;">
+            <div style="display:flex;gap:12px;align-items:center;"><div class="list-item ic" style="padding:0;">${I.pin}</div><div><div style="font-size:13.5px;font-weight:700;">Deliver to Home</div><div class="muted">221B, Koramangala 5th Block, Bengaluru</div></div></div>
+            <span class="chev">${I.chevRight}</span>
+          </div>
+          <div style="height:14px;"></div>
+          <div class="card row">
+            <div style="display:flex;gap:12px;align-items:center;"><div class="list-item ic" style="padding:0;">${I.card}</div><div><div style="font-size:13.5px;font-weight:700;">Pay via UPI</div><div class="muted">Handled securely by our payment partner</div></div></div>
+            <span class="chev">${I.chevRight}</span>
+          </div>
+          <div style="height:14px;"></div>
+          <div class="card" style="background:var(--orange-tint);border-color:transparent;">
+            <div class="row" style="cursor:pointer;" onclick="go('s-data-map')">
+              <div style="display:flex;gap:10px;align-items:center;"><span style="color:var(--orange-dark);">${I.shield}</span><span style="font-size:12.5px;font-weight:700;color:var(--navy);">See what data this order uses</span></div>
+              <span class="chev" style="color:var(--orange-dark);">${I.chevRight}</span>
+            </div>
+          </div>
+          <div style="height:18px;"></div>
+          <button class="btn btn-primary" onclick="go('s-confirm')">Place Order · <span id="pay-total">₹0</span></button>
+        </div>
+      </div>
+
+      <!-- ============ ORDER CONFIRMATION ============ -->
+      <div class="screen" id="s-confirm">
+        <div class="content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;padding:30px;">
+          <div style="width:74px;height:74px;border-radius:50%;background:var(--green-tint);display:flex;align-items:center;justify-content:center;">
+            <span style="color:var(--green);">${I.checkBig}</span>
+          </div>
+          <div style="font-size:19px;font-weight:800;margin-top:18px;">Order placed!</div>
+          <p class="muted" style="margin-top:6px;">Curry House is preparing your order. Arriving in ~28 minutes.</p>
+          <div class="card" style="width:100%;margin-top:18px;text-align:left;">
+            <div class="row"><span class="muted">Order ID</span><b style="font-size:13px;">#SWG48213</b></div>
+            <div class="row" style="margin-top:8px;"><span class="muted">Delivery to</span><b style="font-size:13px;">Home</b></div>
+          </div>
+          <div style="height:20px;"></div>
+          <button class="btn btn-primary" onclick="resetCartAndGoHome()">Back to Home</button>
+        </div>
+      </div>
+
+      <!-- ============ ACCOUNT ============ -->
+      <div class="screen" id="s-account">
+        <div class="topbar"><h1>Account</h1></div>
+        <div class="content">
+          <div class="card row">
+            <div style="display:flex;gap:14px;align-items:center;">
+              <div style="width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;">A</div>
+              <div><div style="font-weight:800;font-size:15px;">Anjali Rao</div><div class="muted">+91 98765 43210</div></div>
+            </div>
+          </div>
+          <div style="height:16px;"></div>
+          <div class="card" style="padding:4px 16px;">
+            <div class="list-item"><div class="ic">${I.bag}</div><div class="txt"><div class="t">Your orders</div></div><span class="chev">${I.chevRight}</span></div>
+            <div class="list-item"><div class="ic">${I.pin}</div><div class="txt"><div class="t">Addresses</div></div><span class="chev">${I.chevRight}</span></div>
+            <div class="list-item"><div class="ic">${I.card}</div><div class="txt"><div class="t">Payments</div></div><span class="chev">${I.chevRight}</span></div>
+          </div>
+          <div style="height:16px;"></div>
+          <div class="card" style="padding:4px 16px;border-color:var(--orange);" onclick="go('s-privacy-hub')">
+            <div class="list-item">
+              <div class="ic" style="background:var(--orange);color:#fff;">${I.shield}</div>
+              <div class="txt"><div class="t">Privacy Center <span style="background:var(--orange);color:#fff;font-size:9px;padding:2px 6px;border-radius:8px;margin-left:6px;vertical-align:middle;">NEW</span></div><div class="s">Manage your data, consent &amp; rights</div></div>
+              <span class="chev">${I.chevRight}</span>
+            </div>
+          </div>
+          <div style="height:16px;"></div>
+          <div class="card" style="padding:4px 16px;">
+            <div class="list-item"><div class="ic">${I.msg}</div><div class="txt"><div class="t">Help &amp; support</div></div><span class="chev">${I.chevRight}</span></div>
+            <div class="list-item"><div class="ic" style="background:var(--red-tint);color:var(--red);">${I.logout}</div><div class="txt"><div class="t">Log out</div></div></div>
+          </div>
+        </div>
+        <div id="bn-account"></div>
+      </div>
+
+      <!-- ============ PRIVACY CENTER HUB ============ -->
+      <div class="screen" id="s-privacy-hub">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Privacy Center</h1></div>
+        <div class="content">
+          <p class="muted" style="margin-top:-6px;">Aligned with India's Digital Personal Data Protection Act, 2023. Everything below is self-serve.</p>
+          <div style="height:14px;"></div>
+          <div class="card" style="padding:4px 16px;">
+            <div class="list-item" onclick="go('s-data-map')"><div class="ic">${I.eye}</div><div class="txt"><div class="t">Manage my data</div><div class="s">What we collect, and why</div></div><span class="chev">${I.chevRight}</span></div>
+            <div class="list-item" onclick="go('s-consent-history')"><div class="ic">${I.toggle}</div><div class="txt"><div class="t">Consent &amp; permissions</div><div class="s">Review or withdraw anytime</div></div><span class="chev">${I.chevRight}</span></div>
+            <div class="list-item" onclick="go('s-download')"><div class="ic">${I.download}</div><div class="txt"><div class="t">Download my data</div><div class="s">Export a copy of your data</div></div><span class="chev">${I.chevRight}</span></div>
+            <div class="list-item" onclick="go('s-correct')"><div class="ic">${I.edit}</div><div class="txt"><div class="t">Correct my details</div><div class="s">Fix inaccurate information</div></div><span class="chev">${I.chevRight}</span></div>
+            <div class="list-item" onclick="go('s-delete')"><div class="ic" style="background:var(--red-tint);color:var(--red);">${I.trash}</div><div class="txt"><div class="t">Delete my account</div><div class="s">Erase your data with us</div></div><span class="chev">${I.chevRight}</span></div>
+            <div class="list-item" onclick="go('s-grievance')"><div class="ic">${I.msg}</div><div class="txt"><div class="t">Grievance / contact DPO</div><div class="s">Raise a privacy concern</div></div><span class="chev">${I.chevRight}</span></div>
+          </div>
+          <div style="height:14px;"></div>
+          <p class="muted" style="text-align:center;">Data Protection Officer: privacy@swiggy.com<br/>We respond within 90 days as required by the DPDP Act — typically much sooner.</p>
+        </div>
+      </div>
+
+      <!-- ============ MANAGE MY DATA (data map) ============ -->
+      <div class="screen" id="s-data-map">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Manage my data</h1></div>
+        <div class="content" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card"><div class="row"><b style="font-size:13.5px;">Contact &amp; profile</b><span class="tag tag-required">Essential</span></div><div class="muted" style="margin-top:6px;">Name, phone, email — used to run your account and let us reach you about orders.</div></div>
+          <div class="card"><div class="row"><b style="font-size:13.5px;">Location &amp; address</b><span class="tag tag-required">Essential</span></div><div class="muted" style="margin-top:6px;">Delivery address &amp; live location while an order is active — shared only with your delivery partner.</div></div>
+          <div class="card"><div class="row"><b style="font-size:13.5px;">Payment details</b><span class="tag tag-required">Essential</span></div><div class="muted" style="margin-top:6px;">Tokenised by our payment partner; Swiggy never stores your full card number.</div></div>
+          <div class="card"><div class="row"><b style="font-size:13.5px;">Order history</b><span class="tag tag-optional">Optional use</span></div><div class="muted" style="margin-top:6px;">Used for personalised recommendations, only if you've allowed it.</div></div>
+          <div class="card"><div class="row"><b style="font-size:13.5px;">Marketing contact</b><span class="tag tag-optional">Optional use</span></div><div class="muted" style="margin-top:6px;">Used to send offers over SMS/WhatsApp/email/push, only if you've allowed it.</div></div>
+          <button class="btn btn-secondary" onclick="go('s-consent-history')">Review my consent choices</button>
+        </div>
+      </div>
+
+      <!-- ============ CONSENT HISTORY / PERMISSIONS ============ -->
+      <div class="screen" id="s-consent-history">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Consent &amp; permissions</h1></div>
+        <div class="content">
+          <p class="muted" style="margin-top:-6px;">Turning something off takes effect immediately — as easy as turning it on.</p>
+          <div style="height:12px;"></div>
+          <div class="card" style="padding:4px 16px;">
+            <div class="list-item" style="cursor:default;">
+              <div class="txt"><div class="t">Account, delivery &amp; payment</div><div class="s">Always on · required to use Swiggy</div></div>
+              <span class="tag tag-required">Essential</span>
+            </div>
+            <div class="list-item" style="cursor:default;">
+              <div class="txt"><div class="t">Personalised recommendations</div><div class="s" id="ts-personalization">Updated —</div></div>
+              <div class="switch" id="tg2-personalization" onclick="toggleConsent('personalization')"><div class="knob"></div></div>
+            </div>
+            <div class="list-item" style="cursor:default;">
+              <div class="txt"><div class="t">Marketing messages</div><div class="s" id="ts-marketing">Updated —</div></div>
+              <div class="switch" id="tg2-marketing" onclick="toggleConsent('marketing')"><div class="knob"></div></div>
+            </div>
+            <div class="list-item" style="cursor:default;">
+              <div class="txt"><div class="t">Share with restaurant partners</div><div class="s" id="ts-partnerSharing">Updated —</div></div>
+              <div class="switch" id="tg2-partnerSharing" onclick="toggleConsent('partnerSharing')"><div class="knob"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ DOWNLOAD MY DATA ============ -->
+      <div class="screen" id="s-download">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Download my data</h1></div>
+        <div class="content" id="download-body">
+          <div class="card">
+            <div style="font-size:13.5px;font-weight:700;">You'll receive:</div>
+            <div class="muted" style="margin-top:6px;line-height:1.7;">Profile details · order history · saved addresses · consent history — as a downloadable file sent to your registered email.</div>
+          </div>
+          <div style="height:16px;"></div>
+          <button class="btn btn-primary" id="download-btn" onclick="requestDownload()">Request data export</button>
+        </div>
+      </div>
+
+      <!-- ============ CORRECT MY DETAILS ============ -->
+      <div class="screen" id="s-correct">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Correct my details</h1></div>
+        <div class="content" id="correct-body">
+          <label class="field">Full name</label>
+          <input type="text" id="f-name" value="Anjali Rao" />
+          <label class="field">Email</label>
+          <input type="text" id="f-email" value="anjali.rao@gmail.com" />
+          <label class="field">Delivery address</label>
+          <input type="text" id="f-addr" value="221B, Koramangala 5th Block, Bengaluru" />
+          <div style="height:16px;"></div>
+          <button class="btn btn-primary" onclick="saveCorrection()">Save changes</button>
+        </div>
+      </div>
+
+      <!-- ============ DELETE ACCOUNT ============ -->
+      <div class="screen" id="s-delete">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Delete my account</h1></div>
+        <div class="content" id="delete-body">
+          <div class="card" style="background:var(--red-tint);border-color:transparent;">
+            <div style="font-size:13px;font-weight:800;color:var(--red);">This will:</div>
+            <ul class="muted" style="margin:8px 0 0;padding-left:18px;line-height:1.8;">
+              <li>Anonymise your profile immediately</li>
+              <li>Remove saved addresses &amp; payment tokens</li>
+              <li>Retain order &amp; invoice records for up to 180 days, as required for tax/fraud-prevention law, then erase them</li>
+            </ul>
+          </div>
+          <div style="height:14px;"></div>
+          <p class="muted">You can cancel this request by simply logging back in within 14 days.</p>
+          <div style="height:14px;"></div>
+          <button class="btn btn-danger-outline" onclick="requestDeletion()">Request account deletion</button>
+        </div>
+      </div>
+
+      <!-- ============ GRIEVANCE / CONTACT DPO ============ -->
+      <div class="screen" id="s-grievance">
+        <div class="topbar"><button class="backbtn" onclick="back()">‹</button><h1>Grievance / contact DPO</h1></div>
+        <div class="content" id="grievance-body">
+          <label class="field">Category</label>
+          <select id="g-cat"><option>My data was used without permission</option><option>I can't access my data</option><option>My deletion request wasn't honoured</option><option>Other privacy concern</option></select>
+          <label class="field">Describe the issue</label>
+          <textarea rows="4" placeholder="Tell us what happened...">I keep receiving marketing SMS after I turned marketing off.</textarea>
+          <div style="height:16px;"></div>
+          <button class="btn btn-primary" onclick="submitGrievance()">Submit to Data Protection Officer</button>
+        </div>
+      </div>
+
+    </div> <!-- /screens -->
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="hint">Clickable prototype — happy path only. Tap through: phone login → signup consent → order food → Account → Privacy Center.</div>
+</div>
+
+<script>
+/* ---------------- icon set (inline SVG, feather-ish, 20px) ---------------- */
+const I = {
+  user: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`,
+  pin: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.4"/></svg>`,
+  card: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.4"/><path d="M3 10h18"/></svg>`,
+  star: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"/></svg>`,
+  bell: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 14 6 10Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>`,
+  share: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.8 15.8 7M8.2 13.2l7.6 3.8"/></svg>`,
+  chevDown: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+  chevRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
+  search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>`,
+  shield: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.8-3 8.4-7 9-4-.6-7-4.2-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  eye: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  toggle: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3.2" fill="currentColor"/></svg>`,
+  download: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 19h16"/></svg>`,
+  edit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/></svg>`,
+  trash: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>`,
+  msg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 1 1-3.6-6.7L21 4l-1.2 4.2A7.9 7.9 0 0 1 21 12Z"/></svg>`,
+  bag: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+  logout: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>`,
+  checkBig: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+  home: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>`,
+  cart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11.6a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L20 8H6"/></svg>`,
+  account: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`,
+};
+
+/* ---------------- render templates that reference I ---------------- */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('screens').innerHTML = document.getElementById('screens').innerHTML.replace(/\$\{I\.(\w+)\}/g, (m,k)=> I[k] || '');
+  buildBottomNavs();
+  showToastless();
+  updateAllToggleUI();
+  updateCartUI();
+});
+
+/* ---------------- navigation ---------------- */
+let stack = ['s-splash'];
+function go(id){
+  document.getElementById(current()).classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  stack.push(id);
+  document.getElementById(id).scrollTop = 0;
+}
+function current(){ return stack[stack.length-1]; }
+function back(){
+  if(stack.length<2) return;
+  document.getElementById(current()).classList.remove('active');
+  stack.pop();
+  document.getElementById(current()).classList.add('active');
+}
+function jump(id){ // used by bottom nav: reset stack branch to a root tab
+  document.getElementById(current()).classList.remove('active');
+  stack = [id];
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).scrollTop = 0;
+}
+
+/* ---------------- bottom nav ---------------- */
+function buildBottomNavs(){
+  const nav = (activeTab) => `
+    <div class="bottomnav">
+      <div class="navitem ${activeTab==='home'?'active':''}" onclick="jump('s-home')">${I.home}<span>Home</span></div>
+      <div class="navitem ${activeTab==='cart'?'active':''}" onclick="jump('s-restaurant')">${I.cart}<span>Cart</span>${cartCount>0?`<div class="badge">${cartCount}</div>`:''}</div>
+      <div class="navitem ${activeTab==='account'?'active':''}" onclick="jump('s-account')">${I.account}<span>Account</span></div>
+    </div>`;
+  document.getElementById('bn-home').innerHTML = nav('home');
+  document.getElementById('bn-account').innerHTML = nav('account');
+}
+
+/* ---------------- toast ---------------- */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function showToastless(){ /* placeholder to ensure toast element ready */ }
+
+/* ---------------- consent state ---------------- */
+let consent = { personalization:false, marketing:false, partnerSharing:false };
+let consentTime = { personalization:'Not yet set', marketing:'Not yet set', partnerSharing:'Not yet set' };
+
+function toggleConsent(key){
+  consent[key] = !consent[key];
+  consentTime[key] = 'Just now';
+  updateAllToggleUI();
+  toast((consent[key] ? 'Turned on: ' : 'Turned off: ') + labelFor(key));
+}
+function labelFor(key){
+  return {personalization:'Personalised recommendations', marketing:'Marketing messages', partnerSharing:'Share with restaurant partners'}[key];
+}
+function updateAllToggleUI(){
+  ['personalization','marketing','partnerSharing'].forEach(k=>{
+    ['tg-','tg2-'].forEach(prefix=>{
+      const el = document.getElementById(prefix+k);
+      if(el){ el.classList.toggle('on', consent[k]); }
+    });
+    const ts = document.getElementById('ts-'+k);
+    if(ts){ ts.textContent = (consent[k]?'On':'Off') + ' · ' + consentTime[k]; }
+  });
+}
+function acceptConsent(useSelected){
+  if(!useSelected){
+    consent = { personalization:false, marketing:false, partnerSharing:false };
+  }
+  ['personalization','marketing','partnerSharing'].forEach(k=>{ consentTime[k] = 'Just now'; });
+  updateAllToggleUI();
+  go('s-home');
+}
+
+/* ---------------- cart / ordering ---------------- */
+const PRICES = {1:320, 2:260, 3:65, 4:180};
+let cartItems = {}; // id -> qty
+let cartCount = 0;
+
+function addItem(id, btnId){
+  cartItems[id] = (cartItems[id]||0) + 1;
+  cartCount++;
+  const btn = document.getElementById(btnId);
+  btn.textContent = 'ADDED (' + cartItems[id] + ')';
+  btn.classList.add('added');
+  updateCartUI();
+}
+function updateCartUI(){
+  const sticky = document.getElementById('sticky-cart');
+  const total = Object.entries(cartItems).reduce((s,[id,q])=> s + PRICES[id]*q, 0);
+  if(sticky){
+    if(cartCount>0){
+      sticky.classList.add('show');
+      document.getElementById('sticky-text').textContent = cartCount + (cartCount===1?' item':' items') + ' · ₹' + total;
+    } else {
+      sticky.classList.remove('show');
+    }
+  }
+  const lines = document.getElementById('cart-lines');
+  if(lines){
+    const names = {1:'Butter Chicken',2:'Paneer Tikka',3:'Garlic Naan',4:'Jeera Rice'};
+    lines.innerHTML = Object.entries(cartItems).map(([id,q])=>`<div class="row"><span>${q} × ${names[id]}</span><span>₹${PRICES[id]*q}</span></div>`).join('') || '<div>No items yet</div>';
+  }
+  const totalEl = document.getElementById('cart-total');
+  if(totalEl) totalEl.textContent = '₹'+total;
+  const payTotal = document.getElementById('pay-total');
+  if(payTotal) payTotal.textContent = '₹'+total;
+  buildBottomNavs();
+}
+function resetCartAndGoHome(){
+  cartItems = {}; cartCount = 0;
+  [1,2,3,4].forEach(id=>{
+    const b = document.getElementById('add-'+id);
+    if(b){ b.textContent='ADD'; b.classList.remove('added'); }
+  });
+  updateCartUI();
+  jump('s-home');
+}
+
+/* ---------------- Privacy Center actions ---------------- */
+function requestDownload(){
+  document.getElementById('download-body').innerHTML = `
+    <div class="card" style="text-align:center;padding:26px 16px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--green-tint);display:flex;align-items:center;justify-content:center;margin:0 auto;color:var(--green);">${I.checkBig.replace('34','26').replace('34','26')}</div>
+      <div style="font-weight:800;margin-top:12px;">Request received</div>
+      <p class="muted" style="margin-top:6px;">We'll email your data export to <b>an***@gmail.com</b> within 48 hours.</p>
+    </div>`;
+  toast('Data export requested');
+}
+function saveCorrection(){
+  toast('Details updated');
+  setTimeout(back, 500);
+}
+function requestDeletion(){
+  document.getElementById('delete-body').innerHTML = `
+    <div class="card" style="text-align:center;padding:26px 16px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--red-tint);display:flex;align-items:center;justify-content:center;margin:0 auto;color:var(--red);">${I.checkBig.replace('34','26').replace('34','26')}</div>
+      <div style="font-weight:800;margin-top:12px;">Deletion requested</div>
+      <p class="muted" style="margin-top:6px;">Your profile will be anonymised now. Order records are retained up to 180 days as required by law, then erased. Log back in within 14 days to cancel this request.</p>
+    </div>`;
+  toast('Account deletion requested');
+}
+function submitGrievance(){
+  document.getElementById('grievance-body').innerHTML = `
+    <div class="card" style="text-align:center;padding:26px 16px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--green-tint);display:flex;align-items:center;justify-content:center;margin:0 auto;color:var(--green);">${I.checkBig.replace('34','26').replace('34','26')}</div>
+      <div style="font-weight:800;margin-top:12px;">Grievance logged</div>
+      <p class="muted" style="margin-top:6px;">Ticket <b>#DPDP-77219</b>. We'll respond within 90 days as required by the DPDP Act — typically much sooner.</p>
+    </div>`;
+  toast('Grievance submitted');
+}
+</script>
+</body>
+</html>
